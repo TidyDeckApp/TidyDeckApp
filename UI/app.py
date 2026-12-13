@@ -29,6 +29,8 @@ from UI.toast import show_toast
 from Services.Reminders.scheduler import Scheduler, MESSAGES, notif_for
 from Services.Reminders import autostart
 from Shared.Utils import winui
+from Shared.Utils import toasts
+from Shared.Utils.toasts import TOAST_KEY
 from Shared.Utils import lang, tkmsg
 from Core.Health.report import run_checks
 from Shared.Utils.lang import T
@@ -44,7 +46,6 @@ NAV_ITEMS = [
     ("Paramètres", ["Apparence et modes", "Configuration", "Sauvegarde et transfert"]),
     "À propos",
 ]
-TOAST_KEY = r"Software\Microsoft\Windows\CurrentVersion\PushNotifications"
 ADVANCED_ONLY = {"Applications préinstallées"}
 SERENE_TOP = ["Accueil", "Nettoyage", "Calmer Windows",
               "Rappels bien-être", "État des lieux", "Jeu et live"]
@@ -135,12 +136,15 @@ class Context:
 
 class App:
     def __init__(self, minimized=False):
+        self._minimized = minimized
         self.ctx = Context()
         self.ctx.cfg = config.load()
         lang.set_lang(self.ctx.cfg.get("lang", "fr"))
         tkmsg.installe()
         self.ctx.journal = Journal()
-        autostart.reparer_entree_orpheline(self.ctx.journal)
+        autostart.reparer_entree_orpheline(self.ctx.journal, minimized)
+        if toasts.retablir_orphelines(self.ctx.cfg, self.ctx.journal) != "rien":
+            self.ctx.save()
         if not self.ctx.cfg["installed"]:
             self.ctx.cfg["installed"] = time.strftime(T("%Y-%m-%d %H:%M:%S"))
         quarantine.purge(self.ctx.cfg["quarantine_days"])
@@ -162,6 +166,7 @@ class App:
             self.ctx.save()
             show_welcome(self.ctx, self.rebuild)
         else:
+            self.root.after(1500, self._question_autostart)
             self.root.after(2500, self.maybe_remind)
         self.scheduler = Scheduler(self.ctx, self.show_reminder, self.flash_reminder)
         self.scheduler.start()
@@ -362,11 +367,41 @@ class App:
             elif cfg.get("toasts_prev") is not None:
                 registry.write("HKCU", TOAST_KEY, "ToastEnabled", cfg["toasts_prev"])
                 cfg["toasts_prev"] = None
+            self.ctx.save()        # la valeur d'origine doit survivre à une fermeture brutale
         except OSError as e:
             messagebox.showwarning("TidyDeck", T("Impossible de modifier les notifications : {err}").format(err=e))
 
+    def _question_autostart(self):
+        """Mise à jour dans un autre dossier : l'entrée « Lancer avec Windows » vise
+        peut-être encore l'ancienne copie. Une seule question douce, jamais en
+        --minimized (c'est Windows qui lance, personne n'est là pour répondre)."""
+        if not IS_WINDOWS or getattr(self, "_minimized", False):
+            return
+        try:
+            if autostart.evaluer_entree(False, self.ctx.cfg) != "demander":
+                return
+            ancien = autostart.cible()
+            self._question_ouverte = True
+            try:
+                oui = messagebox.askyesno(
+                    "Lancement automatique",
+                    "Le lancement automatique pointe vers un autre dossier. Le mettre sur cette version ?\n\n"
+                    "Oui : annulable dans Journaux.\nNon : on ne te le redemandera pas.")
+            finally:
+                self._question_ouverte = False
+            if oui:
+                autostart.rediriger_entree(self.ctx.journal)
+            elif autostart.refuser_chemin(self.ctx.cfg, ancien):
+                self.ctx.save()
+        except Exception:  # noqa: BLE001  une question ratée ne doit jamais gêner le démarrage
+            from Shared.Utils import depannage
+            depannage.noter("UI/app.py:_question_autostart")
+
     def maybe_remind(self):
         cfg = self.ctx.cfg
+        if getattr(self, "_question_ouverte", False):
+            self.root.after(3000, self.maybe_remind)   # une seule fenêtre à la fois
+            return
         if not cfg["reminder"] or cfg["first_run"]:
             return
         fmt = T("%Y-%m-%d %H:%M:%S")

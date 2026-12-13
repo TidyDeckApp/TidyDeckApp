@@ -4,22 +4,22 @@
 
 | | Source | Exécutable Windows |
 |---|---|---|
-| Fichier | `TidyDeck-0.6.2.zip` | `TidyDeck-0.6.2-win64.zip` |
+| Fichier | `TidyDeck-0.6.3.zip` | `TidyDeck-0.6.3-win64.zip` |
 | Contenu | dossier unique `TidyDeck/` (source Python, aucun binaire, aucun `__pycache__`) | `TidyDeck/TidyDeck.exe` + `TidyDeck/_internal/` (Python 3.12 + Tcl/Tk embarqués) |
 | Prérequis | Python **3.10+** sur Windows · **aucune dépendance pip** | **Rien à installer** · Windows 10 ou 11 64 bits · pas de droit administrateur au démarrage |
 | Lancement | `python main.py` | double-clic sur `TidyDeck.exe` |
-| Empreinte | **`TidyDeck-0.6.2.zip.sha256`** (à côté du zip) | **`TidyDeck-0.6.2-win64.zip.sha256`** |
+| Empreinte | **`TidyDeck-0.6.3.zip.sha256`** (à côté du zip) | **`TidyDeck-0.6.3-win64.zip.sha256`** |
 
 L'empreinte **ne peut pas** être écrite dans un fichier contenu dans l'archive qu'elle
 authentifie (elle changerait en l'écrivant). Elle est publiée **à côté** de chaque zip,
-jamais à l'intérieur, et le nom du livrable porte la version (`0.6.2`) et non un petit
+jamais à l'intérieur, et le nom du livrable porte la version (`0.6.3`) et non un petit
 nom de dossier.
 
 Vérifier après téléchargement :
 
 ```bat
-certutil -hashfile TidyDeck-0.6.2.zip SHA256
-certutil -hashfile TidyDeck-0.6.2-win64.zip SHA256
+certutil -hashfile TidyDeck-0.6.3.zip SHA256
+certutil -hashfile TidyDeck-0.6.3-win64.zip SHA256
 ```
 
 Publier l'empreinte **avec** le téléchargement. **Un fichier dont le SHA-256 ne
@@ -194,7 +194,7 @@ build_env\Scripts\pyinstaller --noconfirm --clean ^
 Résultat : `dist\TidyDeck\TidyDeck.exe` + `dist\TidyDeck\_internal\` (dont
 `_internal\vendor\qrcode`, licence comprise). La spec pose `console=False` : pas de
 console noire derrière l'interface. Le dossier `dist\TidyDeck` est ensuite compressé en
-`TidyDeck-0.6.2-win64.zip`.
+`TidyDeck-0.6.3-win64.zip`.
 
 **UPX est désactivé (`upx=False`, dans `EXE` comme dans `COLLECT`).** UPX est un emballeur :
 il recolle les DLL et l'exe pour gagner quelques méga-octets, et c'est très exactement le
@@ -232,8 +232,8 @@ programme. Un test le vérifie (`tests/test_burn_capteur.py`).
 
 ## 7. Checklist de publication
 
-- [ ] Build régénéré **nommé avec la version** : `TidyDeck-0.6.2.zip` + `.sha256`
-      (et `TidyDeck-0.6.2-win64.zip` + `.sha256` pour l'exécutable)
+- [ ] Build régénéré **nommé avec la version** : `TidyDeck-0.6.3.zip` + `.sha256`
+      (et `TidyDeck-0.6.3-win64.zip` + `.sha256` pour l'exécutable)
 - [ ] Zip source **filtré** : exclusion uniquement `.git/`, `.ruff_cache/`, `__pycache__/`
       et `debug.log` ; `.gitignore` **inclus** (voir §1, « Archivage de la source »)
 - [ ] **Ré-analyse VirusTotal après chaque rebuild** : l'ancien signal venait de la

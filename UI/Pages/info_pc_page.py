@@ -12,6 +12,7 @@ class InfoPCPage(Page):
         sf = ScrollFrame(self, ctx.theme["bg"])
         sf.pack(fill="both", expand=True)
         f = sf.inner
+        self.button("↻ Actualiser", self.actualiser)
         self.hw = ttk.Frame(f)
         self.hw.pack(fill="x")
         self._hw_drawn = False
@@ -26,6 +27,16 @@ class InfoPCPage(Page):
         # en interne, donc ca ne coute rien, et la page ne reste pas figee sur
         # des chiffres de ce matin (les disques, eux, sont relus en direct).
         self.load("hardware", hardware.load, lambda d: self.render(d, None), ttl=120)
+
+    def actualiser(self):
+        """Relit le matériel pour de bon (barrette ajoutée, nouveau disque...), sans
+        attendre l'expiration du relevé gardé 12 h."""
+        for w in self.hw.winfo_children():
+            w.destroy()
+        ttk.Label(self.hw, text=T("Lecture de ton matériel… quelques secondes."),
+                  style="Muted.TLabel").pack(anchor="w")
+        self.ctx.cache.pop("hardware", None)      # sinon l'ancienne valeur serait réaffichée d'abord
+        self.load("hardware", lambda: hardware.load(force=True), lambda d: self.render(d, None), force=True)
 
     def render(self, data, err):
         for w in self.hw.winfo_children():

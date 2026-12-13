@@ -121,7 +121,6 @@ class LargestView(ttk.Frame):
         self.ctx = ctx
         self.on_close_cb = on_close
         self._bar = bar
-        th = ctx.theme
         self.serene = bool(ctx.cfg.get("serenity"))
         self.adv = bool(ctx.cfg.get("advanced"))
         self.cancel = threading.Event()

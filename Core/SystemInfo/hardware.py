@@ -136,6 +136,54 @@ def _fichier_cache():
     return data_dir() / CACHE_FICHIER
 
 
+def _lecteurs_fixes():
+    """Lettres des lecteurs fixes (C, D...) : elles changent quand on ajoute un disque."""
+    import ctypes
+    k = ctypes.windll.kernel32
+    masque = k.GetLogicalDrives()
+    lettres = []
+    for i in range(26):
+        if masque & (1 << i):
+            lettre = chr(65 + i)
+            if k.GetDriveTypeW(lettre + ":\\") == 3:          # DRIVE_FIXED
+                lettres.append(lettre)
+    return "".join(lettres)
+
+
+def signature_courante():
+    """Ce qui change quand on ajoute une barrette ou un disque : la RAM vue par Windows
+    (instantané) et les lettres des lecteurs fixes. {} hors Windows ou si illisible : on ne
+    juge alors pas le cache sur cette base. Aucune lecture lente, aucun PowerShell."""
+    if not IS_WINDOWS:
+        return {}
+    try:
+        from Shared.Utils import winapi
+        total, _ = winapi.memory_status()
+        if total <= 0:
+            return {}
+        return {"ram": int(total), "lecteurs": _lecteurs_fixes()}
+    except Exception:
+        return {}
+
+
+def _meme_signature(a, b):
+    """RAM à 1 % près (la réserve de Windows varie un peu) et mêmes lecteurs fixes."""
+    try:
+        ra, rb = int(a["ram"]), int(b["ram"])
+        return abs(ra - rb) <= 0.01 * max(ra, rb) and str(a["lecteurs"]) == str(b["lecteurs"])
+    except Exception:
+        return False
+
+
+def _signature_ok(sig_memorisee):
+    """Le relevé gardé correspond-il encore à la machine ? Sans signature lisible
+    d'un côté ou de l'autre, on ne conteste pas un cache qui n'a pas expiré."""
+    courante = signature_courante()
+    if not courante or sig_memorisee is None:
+        return True
+    return _meme_signature(sig_memorisee, courante)
+
+
 def _lis_disque():
     """Relevé gardé en mémoire durable ; None s'il est absent, abîmé ou trop vieux."""
     try:
@@ -145,6 +193,11 @@ def _lis_disque():
             return None
         d = o.get("d")
         if not isinstance(d, dict) or d.get("demo"):
+            return None
+        courante = signature_courante()
+        # Relevé sans signature (ancienne version) ou RAM / disques qui ont changé :
+        # on relit une fois. Sinon une barrette ajoutée resterait invisible jusqu'à 12 h.
+        if courante and not _meme_signature(o.get("sig") or {}, courante):
             return None
         return d
     except Exception:  # absent, illisible, coup de jus en plein écriture…
@@ -156,7 +209,7 @@ def _ecris_disque(d):
         p = _fichier_cache()
         tmp = p.with_suffix(".tmp")
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump({"ts": time.time(), "d": d}, fh, ensure_ascii=False)
+            json.dump({"ts": time.time(), "d": d, "sig": signature_courante()}, fh, ensure_ascii=False)
         tmp.replace(p)            # atomic : pas de fichier à moitié écrit
     except Exception:
         from Shared.Utils import depannage
@@ -165,7 +218,7 @@ def _ecris_disque(d):
 
 def est_chaud():
     """Le relevé est-il déjà disponible (mémoire ou disque) ?"""
-    if _cache and time.time() - _cache.get("ts", 0) < CACHE_DUREE:
+    if _cache and time.time() - _cache.get("ts", 0) < CACHE_DUREE and _signature_ok(_cache.get("sig")):
         return True
     return _lis_disque() is not None
 
@@ -174,11 +227,11 @@ def load(force=False):
     with _verrou:
         # Un relevé récent évite 4,5 s d'attente a l'utilisateur.
         if not force:
-            if _cache and time.time() - _cache.get("ts", 0) < CACHE_DUREE:
+            if _cache and time.time() - _cache.get("ts", 0) < CACHE_DUREE and _signature_ok(_cache.get("sig")):
                 return _cache["d"]
             disque = _lis_disque()
             if disque:
-                _cache["d"], _cache["ts"] = disque, time.time()
+                _cache["d"], _cache["ts"], _cache["sig"] = disque, time.time(), signature_courante()
                 return disque
         data = None
         if IS_WINDOWS:
@@ -193,7 +246,7 @@ def load(force=False):
             if not data.get("Audio"):
                 data["Audio"] = audio_summary()
             _ecris_disque(data)
-        _cache["d"], _cache["ts"] = data, time.time()
+        _cache["d"], _cache["ts"], _cache["sig"] = data, time.time(), signature_courante()
         return data
 
 

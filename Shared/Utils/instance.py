@@ -127,7 +127,6 @@ def ramener_existant():
     if not IS_WINDOWS:
         return False
     user32 = ctypes.windll.user32
-    hwnd = user32.FindWindowW(None, None)
     trouve = []
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)

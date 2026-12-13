@@ -15,7 +15,7 @@
 ; administrateur qu'au cas par cas, via l'invite UAC du logiciel lui-meme.
 
 #define MyAppName "TidyDeck"
-#define MyAppVersion "0.6.2"
+#define MyAppVersion "0.6.3"
 ; Nom de l'editeur tel qu'il s'affiche dans « Applications installees » :
 ; c'est le signataire de la licence (voir LICENSE), pas le nom du logiciel.
 #define MyAppPublisher "Florius"
