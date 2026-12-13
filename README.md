@@ -16,16 +16,16 @@ TidyDeck est un logiciel gratuit qui montre avant d'agir, range sans rien suppri
 
 ### Télécharger
 
-Version **0.6.2** pour Windows 10 et 11. Il n'y a rien à installer : décompresse le dossier où tu veux et lance `TidyDeck.exe`. Pour le retirer, supprime le dossier.
+Version **0.6.3** pour Windows 10 et 11. Il n'y a rien à installer : décompresse le dossier où tu veux et lance `TidyDeck.exe`. Pour le retirer, supprime le dossier.
 
 ➡️ [Page de téléchargement](https://github.com/TidyDeckApp/TidyDeckApp/releases/latest) · [Site](https://tidydeckapp.github.io)
 
-### Nouveautés de la 0.6.2
+### Nouveautés de la 0.6.3
 
-- **Rappels** : chaque rappel (hydratation, repas, snacks, pause visuelle, étirements, créneaux personnalisés) règle son **Son**, son **Visuel**, les deux ou aucun. Un lien « Appliquer à tous les rappels » reprend un réglage pour toute la page.
-- **Mode Discret** : il masque ce que TidyDeck affiche (nom d'utilisateur, nom du PC, chemins personnels), pas les autres applications. Le nom du PC est aussi masqué dans `debug.log`.
-- **Fichiers et résidus** : protections renforcées (dossiers de sauvegardes et de données, fichiers `.bak`). Seul le premier niveau sous une zone est proposé. Rien n'est supprimé.
-- **Mise en page** : en fenêtre étroite, les textes et cases ne sont plus coupés.
+- **Lancement automatique** : si tu déplaces TidyDeck ou installes une nouvelle version dans un autre dossier, l'entrée « démarrer avec Windows » est **redirigée** vers la version que tu ouvres, au lieu d'être supprimée. Si l'ancienne copie existe encore, TidyDeck te pose une seule question. Le changement est noté dans **Journaux** et annulable. Au démarrage réduit avec Windows, il ne demande rien.
+- **Mode Discret** : si TidyDeck est fermé de force pendant ce mode, ton réglage de notifications Windows d'origine est remis au lancement suivant.
+- **Info PC** : la mémoire (RAM) et les disques sont relus quand ils changent. Nouveau bouton **« ↻ Actualiser »** pour relire ton matériel à la demande.
+- Un peu de ménage dans le code. Aucun changement visible.
 
 ### Ce qu'il fait
 
@@ -55,22 +55,22 @@ Tu choisis comment TidyDeck te parle et ce qu'il te montre. Tu peux en combiner 
 
 ### Vérifier le fichier
 
-Empreintes SHA-256 de la version 0.6.2 :
+Empreintes SHA-256 de la version 0.6.3 :
 
 | Fichier | SHA-256 |
 |---|---|
-| `TidyDeck-0.6.2-win64.zip` | `669cdf877344dc7724c133459bd054abab2df7939890a5c2da9c3b4ee4916cd0` |
-| `TidyDeck-0.6.2.zip` (code source) | `2feb56baa9bb84ae4316699ef03c3194c5df966f6d70c7eb94247e374195579e` |
+| `TidyDeck-0.6.3-win64.zip` | `03ba1e54131750c716ed7b9e0701695ad29dbb04e1fc8f38d3f1d047f6299020` |
+| `TidyDeck-0.6.3.zip` (code source) | `0867344743ba4f183e1dfa15cbf6431ee725568cc87c3199873c096678f3d1d5` |
 
 Sur ton PC, dans une invite de commandes :
 
 ```
-certutil -hashfile "TidyDeck-0.6.2-win64.zip" SHA256
+certutil -hashfile "TidyDeck-0.6.3-win64.zip" SHA256
 ```
 
 Si le résultat est différent, n'ouvre pas le fichier.
 
-Analyses VirusTotal du 20 novembre 2026 : [win64 : 0 / 63](https://www.virustotal.com/gui/file/669cdf877344dc7724c133459bd054abab2df7939890a5c2da9c3b4ee4916cd0/detection) · [source : 0 / 64](https://www.virustotal.com/gui/file/2feb56baa9bb84ae4316699ef03c3194c5df966f6d70c7eb94247e374195579e/detection). Un score est une photo à un instant donné, pas une garantie : c'est pour cela que le code est ouvert. Détails sur la [page d'analyse](https://tidydeckapp.github.io/analyse-antivirus.html).
+Analyses VirusTotal du 13 décembre 2026 : [win64 : 0 / 67](https://www.virustotal.com/gui/file/03ba1e54131750c716ed7b9e0701695ad29dbb04e1fc8f38d3f1d047f6299020/detection) · [source : 0 / 65](https://www.virustotal.com/gui/file/0867344743ba4f183e1dfa15cbf6431ee725568cc87c3199873c096678f3d1d5/detection). Un score est une photo à un instant donné, pas une garantie : c'est pour cela que le code est ouvert. Détails sur la [page d'analyse](https://tidydeckapp.github.io/analyse-antivirus.html).
 
 **Un avertissement de Windows ?** TidyDeck n'est pas encore signé numériquement. Windows (SmartScreen) peut afficher « Windows a protégé votre ordinateur ». Si tu as vérifié l'empreinte, choisis « Informations complémentaires », puis « Exécuter quand même ». Détails dans la [FAQ](https://tidydeckapp.github.io/faq.html#smartscreen).
 
@@ -99,16 +99,16 @@ TidyDeck is a free tool that shows you before taking action, tidies without dele
 
 ### Download
 
-Version **0.6.2** for Windows 10 and 11. There is nothing to install: unzip the folder anywhere and run `TidyDeck.exe`. To remove it, delete the folder.
+Version **0.6.3** for Windows 10 and 11. There is nothing to install: unzip the folder anywhere and run `TidyDeck.exe`. To remove it, delete the folder.
 
 ➡️ [Download page](https://github.com/TidyDeckApp/TidyDeckApp/releases/latest) · [Website](https://tidydeckapp.github.io/index-en.html)
 
-### What's new in 0.6.2
+### What's new in 0.6.3
 
-- **Reminders**: each reminder (hydration, meals, snacks, eye break, stretching, custom slots) sets its own **Sound**, **Visual**, both, or neither. An "Apply to all reminders" link copies a setting across the page.
-- **Discreet mode** hides what TidyDeck displays (user name, PC name, personal paths), not other apps. The PC name is also masked in `debug.log`.
-- **Files and leftovers**: stronger protections (backup and data folders, `.bak` files). Only the first level under a zone is proposed. Nothing is deleted.
-- **Layout**: in narrow windows, text and checkboxes are no longer cut off.
+- **Auto-launch**: if you move TidyDeck or install a new version in another folder, the "start with Windows" entry is **redirected** to the version you open instead of being removed. If the old copy still exists, TidyDeck asks a single question. The change is logged in **Journals** and can be undone. When started minimized with Windows, it asks nothing.
+- **Discreet mode**: if TidyDeck is force-closed during this mode, your original Windows notification setting is put back at the next launch.
+- **PC info**: memory (RAM) and drives are re-read when they change. New **"↻ Refresh"** button to re-read your hardware on demand.
+- A little code cleanup. No visible change.
 
 ### What it does
 
@@ -138,22 +138,22 @@ You choose how TidyDeck talks to you and what it shows. You can combine several.
 
 ### Verify the file
 
-SHA-256 hashes for version 0.6.2:
+SHA-256 hashes for version 0.6.3:
 
 | File | SHA-256 |
 |---|---|
-| `TidyDeck-0.6.2-win64.zip` | `669cdf877344dc7724c133459bd054abab2df7939890a5c2da9c3b4ee4916cd0` |
-| `TidyDeck-0.6.2.zip` (source code) | `2feb56baa9bb84ae4316699ef03c3194c5df966f6d70c7eb94247e374195579e` |
+| `TidyDeck-0.6.3-win64.zip` | `03ba1e54131750c716ed7b9e0701695ad29dbb04e1fc8f38d3f1d047f6299020` |
+| `TidyDeck-0.6.3.zip` (source code) | `0867344743ba4f183e1dfa15cbf6431ee725568cc87c3199873c096678f3d1d5` |
 
 On your PC, in a Command Prompt:
 
 ```
-certutil -hashfile "TidyDeck-0.6.2-win64.zip" SHA256
+certutil -hashfile "TidyDeck-0.6.3-win64.zip" SHA256
 ```
 
 If the result is different, do not open the file.
 
-VirusTotal scans of 20 November 2026: [win64: 0 / 63](https://www.virustotal.com/gui/file/669cdf877344dc7724c133459bd054abab2df7939890a5c2da9c3b4ee4916cd0/detection) · [source: 0 / 64](https://www.virustotal.com/gui/file/2feb56baa9bb84ae4316699ef03c3194c5df966f6d70c7eb94247e374195579e/detection). A score is a snapshot in time, not a guarantee, which is why the code is open. Details on the [analysis page](https://tidydeckapp.github.io/analyse-antivirus-en.html).
+VirusTotal scans of 13 December 2026: [win64: 0 / 67](https://www.virustotal.com/gui/file/03ba1e54131750c716ed7b9e0701695ad29dbb04e1fc8f38d3f1d047f6299020/detection) · [source: 0 / 65](https://www.virustotal.com/gui/file/0867344743ba4f183e1dfa15cbf6431ee725568cc87c3199873c096678f3d1d5/detection). A score is a snapshot in time, not a guarantee, which is why the code is open. Details on the [analysis page](https://tidydeckapp.github.io/analyse-antivirus-en.html).
 
 **A Windows warning?** TidyDeck is not digitally signed yet. Windows SmartScreen may show "Windows protected your PC". If you have checked the hash, click "More info", then "Run anyway". Details in the [FAQ](https://tidydeckapp.github.io/faq-en.html#smartscreen).
 
